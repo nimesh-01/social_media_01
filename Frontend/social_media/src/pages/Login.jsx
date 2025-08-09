@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
+<<<<<<< HEAD
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import axios from "axios";
 const API_URLS = import.meta.env.REACT_APP_API_URL;
+=======
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import axios from 'axios';
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
 const getCookie = (name) => {
   const match = document.cookie.match(
     new RegExp("(^| )" + name + "=([^;]+)")
@@ -27,8 +35,13 @@ const Login = () => {
     setLoginError({ email: "", password: "" });
 
     try {
+<<<<<<< HEAD
       await axios.post(`${API_URL}/api/login`, user, {
         withCredentials: true,
+=======
+      await axios.post(`${backendUrl}/api/login`, user, {
+        withCredentials: true
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
       });
 
       toast.success("Login Successful!", { autoClose: 800 });

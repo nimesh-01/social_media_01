@@ -3,9 +3,13 @@ import axios from 'axios';
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
+<<<<<<< HEAD
 const API_URLS = import.meta.env.REACT_APP_API_URL;
 
 const API_URL =  'http://localhost:3000';
+=======
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
 
 const Post = () => {
   const [selectedImage, setSelectedImage] = useState(null);
@@ -52,7 +56,11 @@ const Post = () => {
     try {
       setIsLoading(true);
 
+<<<<<<< HEAD
       const res = await axios.post(`${API_URL}/api/posts`, formData, {
+=======
+      const res = await axios.post(`${backendUrl}/api/posts`, formData, {
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
         headers: { 'Content-Type': 'multipart/form-data' },
         withCredentials: true,
       });

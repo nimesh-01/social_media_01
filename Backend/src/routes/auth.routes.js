@@ -21,11 +21,17 @@ function generateToken(userId) {
 function getCookieOptions() {
     return {
         httpOnly: true,
+<<<<<<< HEAD
         secure: process.env.NODE_ENV === 'production',
         sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     };
 }
+=======
+        secure: true,
+        sameSite: 'None'
+    });
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
 
 // 📌 Register User
 router.post('/register', async (req, res) => {
@@ -65,6 +71,7 @@ router.post('/register', async (req, res) => {
         res.status(500).json({ message: "Server error during registration" });
     }
 });
+<<<<<<< HEAD
 
 // 📌 Login User
 router.post('/login', async (req, res) => {
@@ -103,6 +110,8 @@ router.get('/logout', (req, res) => {
 });
 
 // 📌 Get Logged-in User + Posts
+=======
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
 router.get('/user', authMiddleware, async (req, res) => {
     try {
         const posts = await postModel.find({ user: req.user._id });
@@ -117,7 +126,37 @@ router.get('/user', authMiddleware, async (req, res) => {
     }
 });
 
+<<<<<<< HEAD
 // 📌 Create Post
+=======
+    if (!User) {
+        return res.status(404).json({
+            message: "Invalid user"
+        })
+    }
+    let isCorrectPassword = await bcrypt.compare(password, User.password)
+
+    if (!isCorrectPassword) {
+        return res.status(404).json({
+            message: "Incorect Password"
+        })
+    }
+    const token = jwt.sign({ id: User._id }, process.env.JWT_SECRET)
+    res.cookie("token", token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'None'
+    });
+
+    res.status(200).json({
+        message: "Login successfully"
+    })
+})
+router.get('/logout', (req, res) => {
+    res.clearCookie("token"); // Clears the token cookie
+    res.status(200).json({ message: "Logged out successfully" });
+});
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
 router.post('/posts', authMiddleware, upload.single("Image"), async (req, res) => {
     try {
         const file = req.file;
@@ -125,8 +164,16 @@ router.post('/posts', authMiddleware, upload.single("Image"), async (req, res) =
 
         const base64Image = file.buffer.toString("base64");
         const caption = await generateCaption(base64Image);
+<<<<<<< HEAD
         if (!caption) return res.status(404).json({ message: "Caption not generated" });
 
+=======
+        if (caption == undefined) {
+            return res.status(404).json({
+                message: "Caption not generated"
+            })
+        }
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
         const result = await uploadFile(file.buffer, uuidv4());
 
         const post = await postModel.create({

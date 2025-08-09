@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import defaultProfile from "/default_profile_img.jpg";
+<<<<<<< HEAD
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const API_BASE = import.meta.env.VITE_API_URL; // ✅ Make sure .env uses VITE_ prefix for Vite
+=======
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
 
 const Profile = () => {
   const [userData, setUserData] = useState(null);
@@ -20,7 +24,11 @@ const Profile = () => {
     const fetchUserData = async () => {
       try {
         setIsLoading(true);
+<<<<<<< HEAD
         const res = await axios.get(`http://localhost:3000/api/user`, {
+=======
+        const res = await axios.get(`${backendUrl}/api/user`, {
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
           withCredentials: true,
         });
 
@@ -69,9 +77,28 @@ const Profile = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
+<<<<<<< HEAD
       setProfileImage(res.data.imageUrl || defaultProfile); // ✅ Default fallback
       setUserData((prev) => ({ ...prev, profile_img: res.data.imageUrl || "" }));
       toast.success("Profile image updated!");
+=======
+      const res = await axios.post(
+       `${backendUrl}/api/upload-profile-pic`,
+        formData,
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      setProfileImage(res.data.imageUrl);
+      setUserData((prev) => ({
+        ...prev,
+        profile_img: res.data.imageUrl,
+      }));
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
     } catch (error) {
       toast.error("Failed to upload profile image.");
       console.error(error);
@@ -82,9 +109,20 @@ const Profile = () => {
 
   // Handle post deletion
   const handleDeletePost = async (postId) => {
+<<<<<<< HEAD
     try {
       setIsLoading(true);
       await axios.delete(`http://localhost:3000/api/posts/${postId}`, { withCredentials: true });
+=======
+    console.log(postId);
+
+    try {
+      setIsLoading(true);
+      await axios.delete(`${backendUrl}/api/posts/${postId}`, {
+        withCredentials: true,
+      });
+
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
       setUserPosts((prev) => prev.filter((post) => post._id !== postId));
       toast.success("Post deleted successfully!");
     } catch (err) {

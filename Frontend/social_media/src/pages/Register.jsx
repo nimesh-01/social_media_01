@@ -3,7 +3,11 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import axios from 'axios';
+<<<<<<< HEAD
 const API_URLS = import.meta.env.REACT_APP_API_URL;
+=======
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
 
 const getCookie = (name) => {
   const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
@@ -18,10 +22,14 @@ const Register = () => {
 
   const registerHandler = async (user) => {
     try {
+<<<<<<< HEAD
       setIsSubmitting(true);
       const API_URL = API_URLS || 'http://localhost:3000';
       
       await axios.post(`${API_URL}/api/register`, user, {
+=======
+      await axios.post(`${backendUrl}/api/register`, user, {
+>>>>>>> 2ee1042820c7205786467d9dc5e933cb23e61890
         withCredentials: true
       });
 
