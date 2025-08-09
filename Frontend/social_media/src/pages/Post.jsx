@@ -3,6 +3,9 @@ import axios from 'axios';
 import { toast, ToastContainer } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
+const API_URLS = import.meta.env.REACT_APP_API_URL;
+
+const API_URL =  'http://localhost:3000';
 
 const Post = () => {
   const [selectedImage, setSelectedImage] = useState(null);
@@ -11,25 +14,28 @@ const Post = () => {
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
-  const handleImageDrop = (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer?.files?.[0];
-    if (file && file.type.startsWith('image/')) {
+  const validateImage = (file) => {
+    if (!file?.type.startsWith('image/')) {
+      toast.error("Please upload a valid image file.");
+      return false;
+    }
+    return true;
+  };
+
+  const handleFileSelection = (file) => {
+    if (validateImage(file)) {
       setSelectedImage(URL.createObjectURL(file));
       setFileData(file);
-    } else {
-      toast.error("Please upload a valid image file.");
     }
   };
 
+  const handleImageDrop = (e) => {
+    e.preventDefault();
+    handleFileSelection(e.dataTransfer?.files?.[0]);
+  };
+
   const handleFileChange = (e) => {
-    const file = e.target?.files?.[0];
-    if (file && file.type.startsWith('image/')) {
-      setSelectedImage(URL.createObjectURL(file));
-      setFileData(file);
-    } else {
-      toast.error("Please select a valid image file.");
-    }
+    handleFileSelection(e.target?.files?.[0]);
   };
 
   const handleDragOver = (e) => e.preventDefault();
@@ -46,28 +52,21 @@ const Post = () => {
     try {
       setIsLoading(true);
 
-      const res = await axios.post('http://localhost:3000/api/posts', formData, {
+      const res = await axios.post(`${API_URL}/api/posts`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         withCredentials: true,
       });
 
-      if (res.status === 200) {
-        toast.success('Post uploaded successfully!');
-        setSelectedImage(null);
-        setFileData(null);
-        navigate('/');
-      } else {
-        toast.error('Unexpected server response. Please try again.');
-      }
+      toast.success('Post uploaded successfully!');
+      setSelectedImage(null);
+      setFileData(null);
+      navigate('/');
 
     } catch (error) {
-      if (error.response) {
-        toast.error(error.response.data?.message || 'Server error. Try again.');
-      } else if (error.request) {
-        toast.error('No response from server. Check your connection.');
-      } else {
-        toast.error('Error: ' + error.message);
-      }
+      const message = error.response?.data?.message
+        || (error.request ? 'No response from server. Check your connection.' : error.message)
+        || 'Something went wrong. Please try again.';
+      toast.error(message);
       console.error("Post Error:", error);
     } finally {
       setIsLoading(false);
@@ -77,7 +76,7 @@ const Post = () => {
   return (
     <>
       <ToastContainer position="top-center" autoClose={3000} />
-      
+
       {/* Loading Overlay */}
       {isLoading && (
         <div className="fixed inset-0 z-50 bg-[#212A31]/70 backdrop-blur-sm flex items-center justify-center">
@@ -87,6 +86,8 @@ const Post = () => {
 
       <div className="min-h-screen flex items-center justify-center bg-[#D3D9D4] p-4">
         <div className="w-full max-w-xl bg-[#212A31] rounded-lg shadow-lg p-6 space-y-6">
+
+          {/* Dropzone */}
           <div
             onDrop={handleImageDrop}
             onDragOver={handleDragOver}
@@ -113,6 +114,7 @@ const Post = () => {
             />
           </div>
 
+          {/* Post Button */}
           <button
             onClick={handlePost}
             disabled={isLoading}
@@ -120,6 +122,7 @@ const Post = () => {
           >
             {isLoading ? 'Posting...' : 'Post'}
           </button>
+
         </div>
       </div>
     </>

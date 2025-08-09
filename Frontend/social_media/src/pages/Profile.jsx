@@ -1,33 +1,39 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import defaultProfile from "/default_profile_img.jpg";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+const API_BASE = import.meta.env.VITE_API_URL; // ✅ Make sure .env uses VITE_ prefix for Vite
 
 const Profile = () => {
   const [userData, setUserData] = useState(null);
   const [userPosts, setUserPosts] = useState([]);
-  const [profileImage, setProfileImage] = useState(defaultProfile);
+  const [profileImage, setProfileImage] = useState(defaultProfile); // ✅ Default from start
   const [isLoading, setIsLoading] = useState(false);
   const [dropdownPostId, setDropdownPostId] = useState(null);
   const fileInputRef = useRef();
   const dropdownRef = useRef(null);
 
+  // Fetch user data & posts
   useEffect(() => {
     const fetchUserData = async () => {
       try {
         setIsLoading(true);
-        const res = await axios.get("http://localhost:3000/api/user", {
+        const res = await axios.get(`http://localhost:3000/api/user`, {
           withCredentials: true,
         });
 
-        const data = res.data.userData;
-        setUserData(data);
-        setUserPosts(res.data.userPosts);
+        const { userData: user, userPosts } = res.data;
+        setUserData(user || {});
+        setUserPosts(userPosts || []);
 
-        if (data.profile_img && data.profile_img !== "") {
-          setProfileImage(data.profile_img);
-        }
+        // ✅ Always use default if empty or missing
+        setProfileImage(user?.profile_img?.trim() || defaultProfile);
+
       } catch (err) {
-        console.error("Failed to fetch user data:", err);
+        toast.error("Failed to fetch user data.");
+        console.error(err);
       } finally {
         setIsLoading(false);
       }
@@ -35,6 +41,8 @@ const Profile = () => {
 
     fetchUserData();
   }, []);
+
+  // Handle dropdown close when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -43,11 +51,10 @@ const Profile = () => {
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Handle profile image change
   const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -57,42 +64,32 @@ const Profile = () => {
 
     try {
       setIsLoading(true);
+      const res = await axios.post(`http://localhost:3000/api/upload-profile-pic`, formData, {
+        withCredentials: true,
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
-      const res = await axios.post(
-        "http://localhost:3000/api/upload-profile-pic",
-        formData,
-        {
-          withCredentials: true,
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
-
-      setProfileImage(res.data.imageUrl);
-      setUserData((prev) => ({
-        ...prev,
-        profile_img: res.data.imageUrl,
-      }));
+      setProfileImage(res.data.imageUrl || defaultProfile); // ✅ Default fallback
+      setUserData((prev) => ({ ...prev, profile_img: res.data.imageUrl || "" }));
+      toast.success("Profile image updated!");
     } catch (error) {
-      console.error("Failed to upload profile image", error);
+      toast.error("Failed to upload profile image.");
+      console.error(error);
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Handle post deletion
   const handleDeletePost = async (postId) => {
-    console.log(postId);
-    
     try {
       setIsLoading(true);
-      await axios.delete(`http://localhost:3000/api/posts/${postId}`, {
-        withCredentials: true,
-      });
-
+      await axios.delete(`http://localhost:3000/api/posts/${postId}`, { withCredentials: true });
       setUserPosts((prev) => prev.filter((post) => post._id !== postId));
+      toast.success("Post deleted successfully!");
     } catch (err) {
-      console.error("Failed to delete post:", err);
+      toast.error("Failed to delete post.");
+      console.error(err);
     } finally {
       setDropdownPostId(null);
       setIsLoading(false);
@@ -105,6 +102,8 @@ const Profile = () => {
 
   return (
     <>
+      <ToastContainer position="top-center" autoClose={3000} />
+      
       {/* Loading Spinner */}
       {isLoading && (
         <div className="fixed inset-0 z-50 bg-[#212A31]/70 backdrop-blur-sm flex items-center justify-center">
@@ -140,12 +139,8 @@ const Profile = () => {
               <h2 className="text-2xl md:text-3xl font-bold">
                 {userData?.fname} {userData?.lname}
               </h2>
-              <p className="text-[#748D92] text-sm md:text-base mt-1">
-                @{userData?.username}
-              </p>
-              <p className="text-[#748D92] text-sm md:text-base">
-                {userData?.email_id}
-              </p>
+              <p className="text-[#748D92] text-sm md:text-base mt-1">@{userData?.username}</p>
+              <p className="text-[#748D92] text-sm md:text-base">{userData?.email_id}</p>
               <p className="mt-2 text-sm md:text-base font-semibold text-[#D3D9D4]">
                 {userPosts.length} {userPosts.length === 1 ? "Post" : "Posts"}
               </p>
@@ -180,11 +175,11 @@ const Profile = () => {
                       </button>
                     </div>
                   )}
-
                 </div>
 
+                {/* ✅ Default post image if missing */}
                 <img
-                  src={post.image}
+                  src={post.image?.trim() || defaultProfile}
                   alt="Post"
                   className="w-full object-contain"
                   style={{ aspectRatio: "1 / 1" }}
